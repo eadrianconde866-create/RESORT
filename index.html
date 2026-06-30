@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resort Booking Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #15223c;
+      --accent: #64d8cb;
+      --accent-soft: #1f334f;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Inter, system-ui, sans-serif;
+      background: radial-gradient(circle at top, #18376b 0%, #0f172a 55%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 24px;
+      max-width: 1300px;
+      margin: 24px auto;
+      padding: 0 18px 36px;
+    }
+
+    .sidebar {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 28px;
+      padding: 28px 20px;
+      position: sticky;
+      top: 24px;
+      height: fit-content;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      animation: fadeIn 0.8s ease;
+    }
+
+    .sidebar h2 {
+      font-size: 1.35rem;
+      margin-bottom: 16px;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-group {
+      margin-top: 20px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      color: var(--text);
+      text-decoration: none;
+      border-radius: 18px;
+      margin-bottom: 10px;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .nav-item:hover,
+    .nav-item.active {
+      background: rgba(100, 216, 203, 0.14);
+      transform: translateX(4px);
+    }
+
+    .nav-item span {
+      width: 10px;
+      height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+    }
+
+    main {
+      animation: fadeIn 0.8s ease 0.2s backwards;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .topbar h1 {
+      font-size: 2rem;
+      letter-spacing: 0.02em;
+    }
+
+    .badge {
+      background: rgba(100, 216, 203, 0.12);
+      color: var(--accent);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(100, 216, 203, 0.18), rgba(15, 23, 42, 0.92));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 30px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: -30px;
+      right: -40px;
+      width: 260px;
+      height: 260px;
+      background: rgba(100, 216, 203, 0.14);
+      border-radius: 50%;
+      filter: blur(28px);
+    }
+
+    .hero-text {
+      z-index: 1;
+    }
+
+    .hero-text h2 {
+      font-size: 1.75rem;
+      margin-bottom: 16px;
+    }
+
+    .hero-text p {
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .hero-card {
+      background: rgba(255, 255, 255, 0.04);
+      padding: 18px;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+    }
+
+    .hero-card small {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .hero-card strong {
+      display: block;
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+    }
+
+    .panel {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 28px;
+      padding: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card h3 {
+      margin-bottom: 18px;
+      letter-spacing: 0.01em;
+    }
+
+    .metric-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .metric {
+      background: rgba(255, 255, 255, 0.04);
+      padding: 18px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+    }
+
+    th,
+    td {
+      padding: 14px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.9rem;
+      letter-spacing: 0.01em;
+    }
+
+    td {
+      color: #dbeafe;
+    }
+
+    .status {
+      display: inline-flex;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      background: rgba(100, 216, 203, 0.12);
+      color: var(--accent);
+    }
+
+    .booking-form {
+      display: grid;
+      gap: 18px;
+    }
+
+    .booking-form label {
+      display: grid;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .booking-form input,
+    .booking-form select {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+    }
+
+    .booking-form button {
+      margin-top: 8px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #4dd6c6, #2aa2f2);
+      color: #fff;
+      padding: 14px 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .booking-form button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 40px rgba(46, 188, 179, 0.22);
+    }
+
+    .booking-summary {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 24px;
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    .booking-summary strong {
+      color: #fff;
+    }
+
+    .highlight {
+      color: #fff;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 980px) {
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        top: auto;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .hero {
+        padding: 22px;
+      }
+
+      .metric-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <aside class="sidebar">
+      <h2>Resort Admin</h2>
+      <p style="color: var(--muted); font-size: 0.95rem; line-height: 1.7;">
+        Manage bookings, monitor occupancy, and keep guests happy with the resort dashboard.
+      </p>
+      <div class="nav-group">
+        <a href="#" class="nav-item active"><span></span>Overview</a>
+        <a href="#" class="nav-item"><span></span>Bookings</a>
+        <a href="#" class="nav-item"><span></span>Guests</a>
+        <a href="#" class="nav-item"><span></span>Rooms</a>
+        <a href="#" class="nav-item"><span></span>Reports</a>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div>
+          <h1>Resort Dashboard</h1>
+          <p style="color: var(--muted);">Live resort system for reservations and guest experience.</p>
+        </div>
+        <div class="badge">Connected</div>
+      </div>
+
+      <section class="hero">
+        <div class="hero-text">
+          <h2>Welcome back, Manager</h2>
+          <p>Track today's guest arrivals, room availability, and new booking requests in one animated dashboard.</p>
+          <div class="hero-stats">
+            <div class="hero-card">
+              <small>Active bookings</small>
+              <strong id="activeBookings">0</strong>
+            </div>
+            <div class="hero-card">
+              <small>Rooms available</small>
+              <strong id="availableRooms">0</strong>
+            </div>
+            <div class="hero-card">
+              <small>Upcoming guests</small>
+              <strong id="upcomingGuests">0</strong>
+            </div>
+            <div class="hero-card">
+              <small>Booking requests</small>
+              <strong id="pendingRequests">0</strong>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:center; min-height:240px;">
+          <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=680&q=80" alt="Resort preview" style="width:100%; height:100%; object-fit:cover; border-radius:24px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);" />
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="card">
+          <h3>Booking Overview</h3>
+          <div class="metric-list">
+            <div class="metric">
+              <small>Today's arrivals</small>
+              <strong id="todaysArrivals">0</strong>
+            </div>
+            <div class="metric">
+              <small>Average stay</small>
+              <strong>3.8 nights</strong>
+            </div>
+            <div class="metric">
+              <small>Revenue</small>
+              <strong>$8.2K</strong>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Guest</th>
+                  <th>Room</th>
+                  <th>Check-in</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="recentBookings">
+                <tr>
+                  <td>Emma R.</td>
+                  <td>Ocean Suite</td>
+                  <td>Jun 30</td>
+                  <td><span class="status">Confirmed</span></td>
+                </tr>
+                <tr>
+                  <td>Mark D.</td>
+                  <td>Garden View</td>
+                  <td>Jul 1</td>
+                  <td><span class="status">Pending</span></td>
+                </tr>
+                <tr>
+                  <td>Lisa K.</td>
+                  <td>Deluxe Room</td>
+                  <td>Jul 2</td>
+                  <td><span class="status">Checked-in</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>New Booking</h3>
+          <form class="booking-form" id="bookingForm">
+            <label>
+              Guest name
+              <input type="text" id="guestName" placeholder="Enter guest name" required />
+            </label>
+            <label>
+              Room type
+              <select id="roomType" required>
+                <option value="Ocean Suite">Ocean Suite</option>
+                <option value="Garden View">Garden View</option>
+                <option value="Deluxe Room">Deluxe Room</option>
+                <option value="Family Villa">Family Villa</option>
+              </select>
+            </label>
+            <label>
+              Check-in date
+              <input type="date" id="checkinDate" required />
+            </label>
+            <label>
+              Nights
+              <input type="number" id="nights" min="1" max="14" value="2" required />
+            </label>
+            <button type="submit">Create Reservation</button>
+          </form>
+          <div class="booking-summary" id="bookingSummary">
+            <p><strong>Tip:</strong> keep guest preferences ready and confirm room details before arrival.</p>
+            <p><span class="highlight">Auto reservation animations</span> help you monitor updates faster.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const activeBookings = document.getElementById('activeBookings');
+    const availableRooms = document.getElementById('availableRooms');
+    const upcomingGuests = document.getElementById('upcomingGuests');
+    const pendingRequests = document.getElementById('pendingRequests');
+    const todaysArrivals = document.getElementById('todaysArrivals');
+    const bookingForm = document.getElementById('bookingForm');
+    const recentBookings = document.getElementById('recentBookings');
+    const bookingSummary = document.getElementById('bookingSummary');
+
+    const stats = {
+      active: 58,
+      available: 12,
+      upcoming: 26,
+      pending: 7,
+      arrivals: 14,
+    };
+
+    function animateValue(element, start, end, duration) {
+      let startTime = null;
+
+      const step = (timestamp) => {
+        if (!startTime) startTime = timestamp;
+        const progress = Math.min((timestamp - startTime) / duration, 1);
+        element.textContent = Math.floor(progress * (end - start) + start);
+        if (progress < 1) {
+          window.requestAnimationFrame(step);
+        }
+      };
+
+      window.requestAnimationFrame(step);
+    }
+
+    animateValue(activeBookings, 0, stats.active, 900);
+    animateValue(availableRooms, 0, stats.available, 900);
+    animateValue(upcomingGuests, 0, stats.upcoming, 900);
+    animateValue(pendingRequests, 0, stats.pending, 900);
+    animateValue(todaysArrivals, 0, stats.arrivals, 900);
+
+    bookingForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      const name = document.getElementById('guestName').value.trim();
+      const room = document.getElementById('roomType').value;
+      const date = document.getElementById('checkinDate').value;
+      const nights = document.getElementById('nights').value;
+
+      if (!name || !date || !nights) {
+        bookingSummary.textContent = 'Please fill all fields to submit a reservation.';
+        return;
+      }
+
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td>${name}</td>
+        <td>${room}</td>
+        <td>${new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</td>
+        <td><span class="status">Pending</span></td>
+      `;
+      recentBookings.prepend(row);
+
+      stats.pending += 1;
+      stats.upcoming += 1;
+      stats.active += 1;
+      if (stats.available > 0) stats.available -= 1;
+
+      animateValue(activeBookings, stats.active - 1, stats.active, 300);
+      animateValue(availableRooms, stats.available + 1, stats.available, 300);
+      animateValue(upcomingGuests, stats.upcoming - 1, stats.upcoming, 300);
+      animateValue(pendingRequests, stats.pending - 1, stats.pending, 300);
+      animateValue(todaysArrivals, stats.arrivals, stats.arrivals + 1, 300);
+      stats.arrivals += 1;
+
+      bookingSummary.innerHTML = `
+        <p><strong>Reservation created for ${name}.</strong></p>
+        <p>Check-in: <span class="highlight">${new Date(date).toLocaleDateString()}</span>, <span class="highlight">${nights} night(s)</span></p>
+      `;
+
+      bookingForm.reset();
+    });
+  </script>
+</body>
+</html>
